@@ -1,0 +1,63 @@
+name: Build Health Master APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Unpack uploaded source archive (if used)
+        run: |
+          if [ -f health_master_capacitor_source.zip ]; then
+            mkdir -p /tmp/hm-source
+            unzip -q health_master_capacitor_source.zip -d /tmp/hm-source
+            cp -a /tmp/hm-source/health_master_capacitor_source/. .
+          fi
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Generate Android platform
+        run: npx cap add android
+
+      - name: Apply Health Master native security sources
+        run: npm run android:prepare
+
+      - name: Sync Capacitor
+        run: npm run android:sync
+
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: health-master-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
