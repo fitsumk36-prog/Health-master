@@ -54,7 +54,13 @@ jobs:
         run: npm run android:prepare
 
       - name: Sync Capacitor
-        run: npm run android:sync
+        run: npm run android:sync     
+      - name: Inspect Android Manifest
+        if: always()
+        run: |
+          echo "===== ANDROID MANIFEST ====="
+          cat android/app/src/main/AndroidManifest.xml
+          echo "===== END MANIFEST ====="
 
       - name: Build debug APK
         working-directory: android
