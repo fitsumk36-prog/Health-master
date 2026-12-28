@@ -51,7 +51,10 @@ jobs:
         run: npx cap add android
 
       - name: Apply Health Master native security sources
-        run: npm run android:prepare
+        run: npm run android:prepare      
+      - name: Fix duplicate manifest attribute
+        run: |
+          sed -i '/android:allowBackup="true"/d' android/app/src/main/AndroidManifest.xml
 
       - name: Sync Capacitor
         run: npm run android:sync     
